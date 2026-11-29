@@ -145,3 +145,4 @@ C:\Web Projects\MiniStore\backend\obj\Debug\net8.0\refint\MiniStore.Api.dll
 C:\Web Projects\MiniStore\backend\obj\Debug\net8.0\MiniStore.Api.pdb
 C:\Web Projects\MiniStore\backend\obj\Debug\net8.0\MiniStore.Api.genruntimeconfig.cache
 C:\Web Projects\MiniStore\backend\obj\Debug\net8.0\ref\MiniStore.Api.dll
+C:\Web Projects\MiniStore\backend\obj\Debug\net8.0\MiniStore.Api.sourcelink.json
