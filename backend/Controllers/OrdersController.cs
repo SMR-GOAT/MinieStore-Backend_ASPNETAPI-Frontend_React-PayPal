@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using MiniStore.Api.Data;
 using MiniStore.Api.DTOs;
 using MiniStore.Api.Entities;
+using MiniStore.Api.Services;
 
 namespace MiniStore.Api.Controllers;
 
@@ -15,11 +16,58 @@ namespace MiniStore.Api.Controllers;
 public class OrdersController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly IPayPalService _payPalService;
 
-    public OrdersController(AppDbContext context)
-    {
-        _context = context;
-    }
+  public OrdersController(AppDbContext context, IPayPalService payPalService)
+{
+    _context = context;
+    _payPalService = payPalService;
+}
+
+// 1. بدء عملية دفع الطلب وتوليد PayPal Order ID
+[HttpPost("{id:int}/create-paypal-order")]
+public async Task<IActionResult> CreatePayPalOrder(int id)
+{
+    var userId = GetCurrentUserId();
+    var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id && o.UserId == userId);
+
+    if (order == null)
+        return NotFound(new { message = "الطلب غير موجود" });
+
+    if (order.Status == "Paid")
+        return BadRequest(new { message = "الطلب مدفوع مسبقاً" });
+
+    // توليد الطلب على PayPal (نعتمد USD لتوافق بيئة Sandbox العالمية)
+    var payPalOrderId = await _payPalService.CreateOrderAsync(order.TotalAmount, "USD");
+
+    order.PayPalOrderId = payPalOrderId;
+    await _context.SaveChangesAsync();
+
+    return Ok(new { payPalOrderId });
+}
+
+// 2. تأكيد وقبض الدفعة بعد موافقة العميل
+[HttpPost("{id:int}/capture-paypal-order")]
+public async Task<IActionResult> CapturePayPalOrder(int id)
+{
+    var userId = GetCurrentUserId();
+    var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == id && o.UserId == userId);
+
+    if (order == null || string.IsNullOrEmpty(order.PayPalOrderId))
+        return NotFound(new { message = "الطلب أو بيانات الدفع غير موجودة" });
+
+    var (success, captureId, status) = await _payPalService.CapturePaymentAsync(order.PayPalOrderId);
+
+    if (!success)
+        return BadRequest(new { message = $"فشلت عملية الدفع. الحالة: {status}" });
+
+    // تحديث حالة الطلب إلى مدفوع
+    order.Status = "Paid";
+    order.PayPalCaptureId = captureId;
+    await _context.SaveChangesAsync();
+
+    return Ok(new { message = "تمت عملية الدفع وتأكيد الطلب بنجاح", captureId });
+}
 
     // عرض جميع طلبات المستخدم الحالي
     [HttpGet]

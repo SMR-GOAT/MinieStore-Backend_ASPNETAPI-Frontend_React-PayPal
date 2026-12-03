@@ -235,6 +235,26 @@ namespace MiniStore.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 10,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Email = "admin@ministore.com",
+                            FullName = "مدير النظام",
+                            PasswordHash = "$2a$11$FNkNOsB4vvfFWa2Mp15eVOSijdwJkZONHqHy6egJNeh.FVowuvgfu",
+                            Role = "Admin"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Email = "customer@ministore.com",
+                            FullName = "سمير العميل",
+                            PasswordHash = "$2a$11$xwCeZQp838RIWBW31CJwSutCPMgIRtMbWgcUvRDy4Twgb9gSAMDxu",
+                            Role = "Customer"
+                        });
                 });
 
             modelBuilder.Entity("MiniStore.Api.Entities.Order", b =>

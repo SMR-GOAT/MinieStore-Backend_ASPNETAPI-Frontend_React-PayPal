@@ -42,6 +42,31 @@ public class AppDbContext : DbContext
             entity.Property(oi => oi.UnitPrice).HasPrecision(18, 2);
         });
 
+        // هاش كلمة المرور مسبقاً لضمان سرعة التنفيذ وثبات الترحيل
+var adminHash = BCrypt.Net.BCrypt.HashPassword("Admin@123");
+var customerHash = BCrypt.Net.BCrypt.HashPassword("Customer@123");
+
+modelBuilder.Entity<User>().HasData(
+    new User
+    {
+        Id = 10,
+        FullName = "مدير النظام",
+        Email = "admin@ministore.com",
+        PasswordHash = adminHash,
+        Role = "Admin",
+        CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+    },
+    new User
+    {
+        Id = 11,
+        FullName = "سمير العميل",
+        Email = "customer@ministore.com",
+        PasswordHash = customerHash,
+        Role = "Customer",
+        CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+    }
+);
+
         // تعبئة منتجات أولية (Seeding)
         modelBuilder.Entity<Product>().HasData(
             new Product

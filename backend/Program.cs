@@ -25,6 +25,7 @@ MappingConfig.RegisterMappings();
 
 // 4. تسجيل خدمات التطبيق (Dependency Injection)
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddHttpClient<IPayPalService, PayPalService>();
 
 // 5. إعداد CORS (مهم جداً لدعم React مع إرسال الـ Cookies)
 builder.Services.AddCors(options =>
@@ -98,7 +99,35 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+
 var app = builder.Build();
+
+// ==========================================
+// تشغيل الـ Migration تلقائياً عند الإقلاع
+// ==========================================
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<AppDbContext>();
+        
+        // يطبق أي ترحيل جديد معلق على قاعدة البيانات مباشرة
+        await context.Database.MigrateAsync();
+        
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine("--> Database Migrations applied successfully.");
+        Console.ResetColor();
+    }
+    catch (Exception ex)
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine($"--> An error occurred while migrating the database: {ex.Message}");
+        Console.ResetColor();
+        // اختياري: رمي الخطأ لإيقاف السيرفر إذا كانت القاعدة ضرورية للإقلاع
+        // throw;
+    }
+}
 
 // بيئة التطوير و Swagger
 if (app.Environment.IsDevelopment())
@@ -108,11 +137,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
-// تفعيل CORS قبل Authentication
 app.UseCors("ReactAppPolicy");
-
-// تفعيل المصادقة والتفويض
 app.UseAuthentication();
 app.UseAuthorization();
 
