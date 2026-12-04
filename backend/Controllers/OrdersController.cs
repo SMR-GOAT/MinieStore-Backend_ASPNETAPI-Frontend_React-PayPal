@@ -38,7 +38,7 @@ public async Task<IActionResult> CreatePayPalOrder(int id)
         return BadRequest(new { message = "الطلب مدفوع مسبقاً" });
 
     // توليد الطلب على PayPal (نعتمد USD لتوافق بيئة Sandbox العالمية)
-    var payPalOrderId = await _payPalService.CreateOrderAsync(order.TotalAmount, "USD");
+    var payPalOrderId = await _payPalService.CreateOrderAsync(order.TotalAmount, order.Id, "USD");
 
     order.PayPalOrderId = payPalOrderId;
     await _context.SaveChangesAsync();

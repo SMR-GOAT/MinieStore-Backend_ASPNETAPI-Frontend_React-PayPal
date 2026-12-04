@@ -39,26 +39,28 @@ public class PayPalService : IPayPalService
     }
 
     // إنشاء طلب دفع على خوادم PayPal
-    public async Task<string> CreateOrderAsync(decimal amount, string currency = "USD")
+    // تعديل التوقيع
+public async Task<string> CreateOrderAsync(decimal amount, int internalOrderId, string currency = "USD")
     {
         var accessToken = await GetAccessTokenAsync();
         var baseUrl = _config["PayPalSettings:BaseUrl"];
 
         var payload = new
+{
+    intent = "CAPTURE",
+    purchase_units = new[]
+    {
+        new
         {
-            intent = "CAPTURE",
-            purchase_units = new[]
+            custom_id = internalOrderId.ToString(), // رقم الطلب في نظامنا
+            amount = new
             {
-                new
-                {
-                    amount = new
-                    {
-                        currency_code = currency,
-                        value = amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)
-                    }
-                }
+                currency_code = currency,
+                value = amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)
             }
-        };
+        }
+    }
+};
 
         var request = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v2/checkout/orders")
         {
@@ -98,4 +100,40 @@ public class PayPalService : IPayPalService
 
         return (status == "COMPLETED", captureId, status);
     }
+
+    public async Task<bool> VerifyWebhookSignatureAsync(HttpRequest request, string requestBody)
+{
+    var webhookId = _config["PayPalSettings:WebhookId"];
+    if (string.IsNullOrEmpty(webhookId))
+        return true; // في بيئة الاختبار إذا لم تضع ID لتسهيل التجربة
+
+    var accessToken = await GetAccessTokenAsync();
+    var baseUrl = _config["PayPalSettings:BaseUrl"];
+
+    // استخراج ترويسات التوقيع التي ترسلها باي بال مع الـ Webhook
+    var payload = new
+    {
+        auth_algo = request.Headers["paypal-auth-algo"].ToString(),
+        cert_url = request.Headers["paypal-cert-url"].ToString(),
+        transmission_id = request.Headers["paypal-transmission-id"].ToString(),
+        transmission_sig = request.Headers["paypal-transmission-sig"].ToString(),
+        transmission_time = request.Headers["paypal-transmission-time"].ToString(),
+        webhook_id = webhookId,
+        webhook_event = JsonNode.Parse(requestBody)
+    };
+
+    var verifyRequest = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/notifications/verify-webhook-signature")
+    {
+        Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
+    };
+    verifyRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+
+    var response = await _httpClient.SendAsync(verifyRequest);
+    if (!response.IsSuccessStatusCode)
+        return false;
+
+    var json = await response.Content.ReadAsStringAsync();
+    var node = JsonNode.Parse(json);
+    return node!["verification_status"]?.ToString() == "SUCCESS";
+}
 }

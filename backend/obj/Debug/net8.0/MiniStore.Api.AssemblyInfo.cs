@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MiniStore.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+02f79e144435e5229ddff9e9a8bdb3d808279328")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ae727a00f9639bab6c51e570d3daacbfdcf12766")]
 [assembly: System.Reflection.AssemblyProductAttribute("MiniStore.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MiniStore.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

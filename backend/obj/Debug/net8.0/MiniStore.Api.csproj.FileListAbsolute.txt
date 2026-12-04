@@ -146,3 +146,4 @@ C:\Web Projects\MiniStore\backend\obj\Debug\net8.0\MiniStore.Api.pdb
 C:\Web Projects\MiniStore\backend\obj\Debug\net8.0\MiniStore.Api.genruntimeconfig.cache
 C:\Web Projects\MiniStore\backend\obj\Debug\net8.0\ref\MiniStore.Api.dll
 C:\Web Projects\MiniStore\backend\obj\Debug\net8.0\MiniStore.Api.sourcelink.json
+C:\Web Projects\MiniStore\backend\bin\Debug\net8.0\appsettings.Example.json
